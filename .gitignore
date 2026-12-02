@@ -1,0 +1,27 @@
+# Секреты и локальные настройки
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Локальные данные n8n и PostgreSQL
+.n8n/
+n8n_data/
+postgres_data/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Локальные зависимости и логи
+node_modules/
+*.log
+
+# Файлы ОС и редакторов
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
