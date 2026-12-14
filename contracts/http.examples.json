@@ -1,0 +1,18 @@
+{
+  "chat": {
+    "createOrderRequest": {"message": "Напиши пост для открытия кофейни."},
+    "createOrderResponse": {"order_id": "b81be3d8-3dce-4e72-b0fc-c52f918df06f", "status": "new", "created_at": "2026-01-12T10:00:00Z"},
+    "messageRequest": {"text": "Дружелюбный и короткий."},
+    "messageResponse": {"id": "d95c7460-9139-4a7f-b272-10f56cd85b27", "role": "client", "text": "Дружелюбный и короткий.", "created_at": "2026-01-12T10:02:00Z"}
+  },
+  "panel": {
+    "overview": {"today_orders": 3, "in_work": 1, "delivered_last_7_days": 2, "average_delivery_seconds": 180, "outbound_paused": false, "recent_events": []},
+    "orders": {"items": [], "counts": {"new":0,"negotiating":0,"waiting_client":0,"awaiting_approval":0,"in_work":0,"qa":0,"delivered":0,"rejected":0,"cancelled":0}, "next_cursor": null},
+    "pauseRequest": {"on": true},
+    "pauseResponse": {"outbound_paused": true}
+  },
+  "worker": {
+    "claimEmptyStatus": 204,
+    "claimResponse": {"job_id":"b3e50aae-ae79-4108-9ad6-8f52192c3a43","attempt_id":"454a9052-a21f-4e19-92d9-4f07bd31a5ba","lease_token":"example-only-not-a-real-token","lease_expires_at":"2026-01-12T10:05:00Z","block":"B1","input":{"application_text":"Напиши пост для кофейни.","dialog_history":[]}}
+  }
+}

@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: mvp
+      POSTGRES_USER: mvp
+      POSTGRES_PASSWORD: mvp_local_only
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - mvp-postgres:/var/lib/postgresql/data
+      - ./backend/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mvp -d mvp"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgres://mvp:mvp_local_only@postgres:5432/mvp
+      HTTP_HOST: 0.0.0.0
+      ALLOW_CONTAINER_BIND: "true"
+      WORKER_HOST: 0.0.0.0
+      ALLOWED_ORIGINS: http://127.0.0.1:3081
+    ports:
+      - "127.0.0.1:3081:3081"
+      # Worker listener 3082 stays on the private Compose network only.
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  mvp-postgres:

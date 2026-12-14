@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PiRaMiDeON/ai-agency-mvp-shtankin-lishina/contracts/blocks.schema.json",
+  "title": "n8n block result contracts",
+  "$defs": {
+    "B1": {
+      "type": "object", "additionalProperties": false,
+      "required": ["score", "category", "red_flags", "decision", "reason"],
+      "properties": {
+        "score": {"type":"integer","minimum":0,"maximum":100},
+        "category": {"enum":["text","script","report","other"]},
+        "red_flags": {"type":"array","items":{"type":"string","minLength":1}},
+        "decision": {"enum":["accept","reject","escalate"]},
+        "reason": {"type":"string","minLength":1,"maxLength":1000}
+      },
+      "allOf":[{"if":{"properties":{"red_flags":{"minItems":1}}},"then":{"properties":{"decision":{"const":"escalate"}}}}]
+    },
+    "B2": {
+      "type":"object","additionalProperties":false,
+      "required":["reply","ready_to_work","clarify_needed","brief_checklist","escalate","escalate_reason"],
+      "properties":{
+        "reply":{"type":["string","null"],"maxLength":8000},
+        "ready_to_work":{"type":"boolean"},
+        "clarify_needed":{"type":"boolean"},
+        "brief_checklist":{"type":"array","items":{"type":"string","minLength":1}},
+        "escalate":{"type":"boolean"},
+        "escalate_reason":{"type":["string","null"],"maxLength":2000}
+      },
+      "oneOf":[
+        {"properties":{"reply":{"type":"string","minLength":1},"ready_to_work":{"const":false},"clarify_needed":{"const":true},"escalate":{"const":false},"escalate_reason":{"type":"null"}}},
+        {"properties":{"reply":{"type":"null"},"ready_to_work":{"const":true},"clarify_needed":{"const":false},"brief_checklist":{"minItems":1},"escalate":{"const":false},"escalate_reason":{"type":"null"}}},
+        {"properties":{"reply":{"type":"null"},"ready_to_work":{"const":false},"clarify_needed":{"const":false},"escalate":{"const":true},"escalate_reason":{"type":"string","minLength":1}}}
+      ]
+    },
+    "B3": {
+      "type":"object","additionalProperties":false,"required":["artifact_md","filename","notes","self_check"],
+      "properties":{"artifact_md":{"type":"string","minLength":1,"maxLength":100000},"filename":{"type":"string","minLength":1,"maxLength":255},"notes":{"type":"string","maxLength":5000},"self_check":{"type":"array","items":{"type":"string","minLength":1}}}
+    },
+    "B4": {
+      "type":"object","additionalProperties":false,"required":["verdict","issues","fix_instructions"],
+      "properties":{"verdict":{"enum":["pass","fix"]},"issues":{"type":"array","items":{"type":"string","minLength":1}},"fix_instructions":{"type":"array","items":{"type":"string","minLength":1}}},
+      "oneOf":[
+        {"properties":{"verdict":{"const":"pass"},"issues":{"maxItems":0},"fix_instructions":{"maxItems":0}}},
+        {"properties":{"verdict":{"const":"fix"},"issues":{"minItems":1},"fix_instructions":{"minItems":1}}}
+      ]
+    }
+  }
+}
