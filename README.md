@@ -12,7 +12,7 @@
 
 | Роль | Зона |
 |---|---|
-| Ведущий инженер | Бэкенд Fastify, n8n, база данных, LLM-блоки и интеграция |
+| Ведущий инженер | Бэкенд Fastify, PostgreSQL, TypeScript worker и Quanteex adapter |
 | Фронтенд-разработчик | Дизайн и вёрстка: лендинг + дашборд воронки (сначала Figma, потом код) |
 
 ## Порядок чтения
@@ -24,7 +24,7 @@
 3. [docs/ДИЗАЙН.md](docs/ДИЗАЙН.md) — твоя главная работа: экраны, стиль, API.
 4. [docs/ДИАГРАММЫ.md](docs/ДИАГРАММЫ.md) — схемы (как смотреть — внутри).
 5. [docs/ПЛАН.md](docs/ПЛАН.md) — план задач; найди там свои (пометка ФРОНТ).
-6. [docs/ИНТЕРФЕЙСЫ.md](docs/ИНТЕРФЕЙСЫ.md) — контракт чата, панели и worker API.
+6. [docs/ИНТЕРФЕЙСЫ.md](docs/ИНТЕРФЕЙСЫ.md) — HTTP-контракт чата и панели, внутренний worker seam.
 7. [backend/README.md](backend/README.md) — локальный запуск backend и PostgreSQL.
 8. [contracts/blocks.schema.json](contracts/blocks.schema.json) — схема результатов B1–B4.
 9. [contracts/http.examples.json](contracts/http.examples.json) — примеры форматов HTTP.
@@ -38,9 +38,9 @@
 
 | Часть | Состояние |
 |---|---|
-| Концепция, архитектура и интерфейсные контракты | зафиксированы для MVP |
-| Fastify backend + PostgreSQL | реализация в `backend/` |
-| n8n-воркфлоу Quanteex | следующий шаг после backend |
+| Концепция, архитектура и интерфейсные контракты | реализованы и проверены для MVP |
+| Fastify backend + PostgreSQL + TypeScript worker | реализованы в `backend/`, 25 автоматических тестов |
+| Quanteex GPT-6 Luna adapter | mock по умолчанию; `gpt-6-luna` настраивается в локальном env, live-запрос не проверялся |
 | Демо-сценарий и презентация | фаза 4 плана |
 
 ## Как работать с пакетом

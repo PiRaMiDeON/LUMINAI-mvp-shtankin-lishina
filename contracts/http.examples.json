@@ -11,8 +11,9 @@
     "pauseRequest": {"on": true},
     "pauseResponse": {"outbound_paused": true}
   },
-  "worker": {
-    "claimEmptyStatus": 204,
-    "claimResponse": {"job_id":"b3e50aae-ae79-4108-9ad6-8f52192c3a43","attempt_id":"454a9052-a21f-4e19-92d9-4f07bd31a5ba","lease_token":"example-only-not-a-real-token","lease_expires_at":"2026-01-12T10:05:00Z","block":"B1","input":{"application_text":"Напиши пост для кофейни.","dialog_history":[]}}
+  "llmConfiguration": {
+    "demo": {"LLM_MODE":"mock"},
+    "quanteex": {"LLM_MODE":"quanteex","QUANTEEX_MODEL":"gpt-6-luna","QUANTEEX_BASE_URL":"https://api.quanteex.com/v1"},
+    "note":"QUANTEEX_API_KEY вводится только локально в backend/.env и не включается в fixtures."
   }
 }

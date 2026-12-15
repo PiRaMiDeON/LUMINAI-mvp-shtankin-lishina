@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/PiRaMiDeON/ai-agency-mvp-shtankin-lishina/contracts/blocks.schema.json",
-  "title": "n8n block result contracts",
+  "title": "TypeScript worker block result contracts",
   "$defs": {
     "B1": {
       "type": "object", "additionalProperties": false,

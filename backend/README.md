@@ -1,75 +1,99 @@
 # Backend локального MVP
 
-Node.js + TypeScript + Fastify + PostgreSQL. Fastify — единственный владелец
-данных и статусов; n8n получает задания только через внутренний worker-listener.
+Node.js + TypeScript + Fastify + PostgreSQL. Внутренний `JobWorker` работает в
+процессе Fastify: забирает задания из PostgreSQL и выполняет блоки B1–B4 через
+`MockProvider` или `QuanteexChatProvider`; обработка очереди выполняется внутри процесса backend.
 
-## Локальный запуск
+## Быстрый запуск
 
 Из корня `mvp/`:
 
 ```powershell
 Copy-Item backend/.env.example backend/.env
-# Сгенерируй случайный WORKER_TOKEN длиной не менее 32 символов в backend/.env.
-docker compose up -d postgres
-cd backend
-npm ci
-npm run build
-npm test
-npm run dev
+# Для Quanteex добавь локально в backend/.env ключ и LLM_MODE=quanteex.
+docker compose up -d --build
 ```
 
-Браузерный API доступен на `http://127.0.0.1:3081`. Внутри контейнера Fastify
-слушает `0.0.0.0`, но Docker публикует browser port только на host
-`127.0.0.1:3081`; worker listener `3082` вообще не публикуется на host и доступен
-только из приватной Compose-сети. PostgreSQL доступен только на `127.0.0.1:5433`. Начальная схема автоматически
-применяется чистым PostgreSQL volume из `backend/migrations/001_init.sql`.
+Backend доступен на `http://127.0.0.1:3081`; host port публикуется только на
+loopback. PostgreSQL доступен на `127.0.0.1:5433`. Начальная схема применяется
+к пустому volume миграцией `backend/migrations/001_init.sql`.
 
-Локальный `.env` и данные баз не коммитятся. В браузере создавай отдельный
-32-байтовый чат-секрет (base64url без padding); Fastify хранит только SHA-256
-хеш. При создании заявки передавай секрет как `Authorization: Bearer ...`.
+Тесты/сборка из папки `mvp/backend/` в отдельном терминале:
 
-Пример создания заказа и чтения чата. Секрет создаётся в браузере через
-`crypto.getRandomValues(new Uint8Array(32))`, кодируется в base64url без padding
-и сохраняется локально клиентом:
+```powershell
+npm ci
+$env:DATABASE_URL = 'postgres://mvp:mvp_local_only@127.0.0.1:5433/mvp'
+npm test
+npm run build
+```
+
+Тесты создают отдельные временные схемы PostgreSQL и не очищают данные демо.
+
+## Режимы модели
+
+По умолчанию `LLM_MODE=mock`: worker выполняет B1–B4 через deterministic mock
+без сети и расходов. Mock задаёт один вопрос B2; чтобы завершить демо, ответь
+на него через веб-чат.
+
+Для платных вызовов Quanteex настрой локальный `backend/.env`:
+
+```dotenv
+LLM_MODE=quanteex
+QUANTEEX_API_KEY=<вставь локально, не коммить>
+QUANTEEX_MODEL=gpt-6-luna
+QUANTEEX_BASE_URL=https://api.quanteex.com/v1
+LLM_TIMEOUT_MS=90000
+```
+
+В актуальном каталоге Quanteex модель называется **GPT-6 Luna**, точный ID —
+`gpt-6-luna`. Это соответствует выбору команды, ранее устно названному GPT-6.1
+Luna. Перед платным запросом проверь доступ ключа без генерации:
+
+```powershell
+Invoke-RestMethod -Uri 'https://api.quanteex.com/v1/models/gpt-6-luna' -Headers @{ Authorization = "Bearer $env:QUANTEEX_API_KEY" }
+```
+
+API key не добавляй в браузер, Dockerfile, логи, commit или публичную
+документацию. Adapter посылает один non-streaming Chat Completions запрос с
+JSON mode и `n:1`; ответ повторно проверяется схемой B1–B4. Timeout, 429, 5xx,
+пустой/невалидный JSON переводят заказ в `awaiting_approval` с `block_failure`.
+Автоматического повтора платной генерации нет: таймаут/502 не доказывает, что
+предыдущий запрос не выполнился. `Retry-After` сохраняется для решения оператора.
+
+## Контракт браузерного чата
+
+Браузер генерирует отдельный секрет на заказ: 32 байта через
+`crypto.getRandomValues(new Uint8Array(32))`, base64url без padding. Секрет
+хранится локально в браузере; Fastify сохраняет только SHA-256. Запросы создания
+и чтения/ответа используют `Authorization: Bearer <chat_secret>` и UUID
+`Idempotency-Key`. Потерянный секрет восстановить нельзя.
 
 ```js
 const bytes = crypto.getRandomValues(new Uint8Array(32));
 const secret = btoa(String.fromCharCode(...bytes))
   .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
-const key = crypto.randomUUID();
 const created = await fetch('http://127.0.0.1:3081/api/chat/orders', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
     Origin: 'http://127.0.0.1:3081',
     Authorization: `Bearer ${secret}`,
-    'Idempotency-Key': key
+    'Idempotency-Key': crypto.randomUUID()
   },
   body: JSON.stringify({ message: 'Напиши пост для открытия кофейни.' })
 });
-const order = await created.json();
 ```
 
-Затем получать новые реплики: `GET /api/chat/orders/{order_id}?after={poll_cursor}`
-с тем же Bearer-секретом, примерно раз в 5 секунд. Для ответа отправить
-`POST /api/chat/orders/{order_id}/messages` с `{ "text": "..." }` и новым
-`Idempotency-Key`. Fastify хранит только SHA-256 чата; потерянный секрет
-невозможно восстановить.
+Дальше опрашивай `GET /api/chat/orders/{order_id}?after={poll_cursor}` раз в
+5 секунд и отправляй ответ через `POST /api/chat/orders/{order_id}/messages`.
 
-Для панели есть `GET /api/overview`, `GET /api/orders`, `GET /api/order/{id}`,
-`GET /api/order/{id}/events`, approval, read и pause. Полные формы ответов,
-ошибок и worker callbacks описаны в [`../docs/ИНТЕРФЕЙСЫ.md`](../docs/ИНТЕРФЕЙСЫ.md).
+## Панель и ограничения
 
-Worker вызывает `POST http://backend:3082/internal/worker/jobs/claim`,
-`.../heartbeat` и `.../result` из приватной сети Compose. Импортируемый n8n
-workflow ещё не добавлен. Ключ Quanteex хранится только в credentials n8n.
-Точный ID GPT-6.1 Luna нужно подтвердить по каталогу провайдера; до этого
-реальные LLM-вызовы не выполняются. Тесты используют контрактные ответы B1–B4.
+Панель использует `/api/overview`, `/api/orders`, `/api/order/{id}`,
+`/events`, approval, read и pause. Полные формы описаны в
+[`../docs/ИНТЕРФЕЙСЫ.md`](../docs/ИНТЕРФЕЙСЫ.md). Контракты B1–B4 находятся в
+[`../contracts/blocks.schema.json`](../contracts/blocks.schema.json).
 
-## Тесты и ограничения
-
-`npm test` создаёт отдельную случайную PostgreSQL-схему на запуск и удаляет её;
-демо-таблицы не очищаются. Backend работает на loopback-хосте, панель без
-авторизации рассчитана на одного локального оператора и фиктивные заявки. Не
-публикуй порт API, не используй настоящие клиентские данные и не запускай
-создаваемый заказом код.
+Backend рассчитан на loopback, панель без авторизации — на одного локального
+оператора и вымышленные заявки. Не публикуй порт API, не используй клиентские
+данные и не запускай полученный от модели код.

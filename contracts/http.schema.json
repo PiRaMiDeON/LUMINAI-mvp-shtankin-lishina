@@ -14,8 +14,6 @@
     "ordersResponse":{"type":"object","required":["items","counts","next_cursor"],"properties":{"items":{"type":"array","items":{"$ref":"#/$defs/orderItem"}},"counts":{"type":"object"},"next_cursor":{"type":["string","null"]}}},
     "pauseRequest":{"type":"object","required":["on"],"additionalProperties":false,"properties":{"on":{"type":"boolean"}}},
     "pauseResponse":{"type":"object","required":["outbound_paused"],"additionalProperties":false,"properties":{"outbound_paused":{"type":"boolean"}}},
-    "approvalRequest":{"type":"object","required":["escalation_id","decision","comment"],"additionalProperties":false,"properties":{"escalation_id":{"$ref":"#/$defs/uuid"},"decision":{"enum":["approve","reject"]},"comment":{"type":["string","null"],"maxLength":2000}}},
-    "workerClaimResponse":{"type":"object","required":["job_id","attempt_id","lease_token","lease_expires_at","block","input"],"additionalProperties":false,"properties":{"job_id":{"$ref":"#/$defs/uuid"},"attempt_id":{"$ref":"#/$defs/uuid"},"lease_token":{"type":"string"},"lease_expires_at":{"type":"string","format":"date-time"},"block":{"enum":["B1","B2","B3","B4"]},"input":{"type":"object"}}},
-    "workerResultRequest":{"type":"object","required":["attempt_id","lease_token","outcome","provider_request_id"],"additionalProperties":false,"properties":{"attempt_id":{"$ref":"#/$defs/uuid"},"lease_token":{"type":"string"},"outcome":{"enum":["success","failure"]},"result":{"type":"object"},"error":{"type":"object","required":["code","message"],"properties":{"code":{"type":"string"},"message":{"type":"string"}}},"provider_request_id":{"type":["string","null"]}}}
+    "approvalRequest":{"type":"object","required":["escalation_id","decision","comment"],"additionalProperties":false,"properties":{"escalation_id":{"$ref":"#/$defs/uuid"},"decision":{"enum":["approve","reject"]},"comment":{"type":["string","null"],"maxLength":2000}}}
   }
 }
