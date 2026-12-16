@@ -23,10 +23,6 @@ services:
       - ./backend/.env
     environment:
       DATABASE_URL: postgres://mvp:mvp_local_only@postgres:5432/mvp
-      LLM_MODE: ${LLM_MODE:-mock}
-      QUANTEEX_MODEL: ${QUANTEEX_MODEL:-gpt-6-luna}
-      QUANTEEX_BASE_URL: ${QUANTEEX_BASE_URL:-https://api.quanteex.com/v1}
-      LLM_TIMEOUT_MS: ${LLM_TIMEOUT_MS:-90000}
       HTTP_HOST: 0.0.0.0
       ALLOW_CONTAINER_BIND: "true"
       # QUANTEEX_API_KEY remains sourced from backend/.env, never the checked-in Compose file.
