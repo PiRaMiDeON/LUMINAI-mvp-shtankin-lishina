@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Конвейер заказа",
+    "quality_profile": "showcase",
+    "viewBox": [930, 810]
+  },
+  "lanes": [
+    { "id": "client", "label": "Заказчик" },
+    { "id": "team", "label": "Команда агентов" },
+    { "id": "human", "label": "Оператор" },
+    { "id": "out", "label": "Вне воронки", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "intake", "label": "Приём", "fromCol": 0, "toCol": 1 },
+    { "id": "work", "label": "Выполнение", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "ship", "label": "Контроль · сдача", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["intake", "score", "chat", "exec", "qa", "ship"],
+  "nodes": [
+    { "id": "intake", "lane": "client", "col": 0, "width": 108, "type": "external", "label": "Заявка в чате", "sublabel": "веб-чат" },
+    { "id": "score", "lane": "team", "col": 1, "width": 108, "height": 76, "type": "backend", "label": "Приёмщик", "sublabel": "скор + флаги", "tag": "B1" },
+    { "id": "chat", "lane": "team", "col": 2, "width": 104, "height": 76, "type": "backend", "label": "Менеджер", "sublabel": "до 2 вопросов", "tag": "B2" },
+    { "id": "exec", "lane": "team", "col": 3, "width": 112, "height": 76, "type": "cloud", "label": "Исполнитель", "sublabel": "артефакт", "tag": "B3" },
+    { "id": "qa", "lane": "team", "col": 5, "width": 108, "height": 76, "type": "backend", "label": "Контролёр", "sublabel": "чек-лист ТЗ", "tag": "B4" },
+    { "id": "ship", "lane": "client", "col": 5, "width": 108, "type": "frontend", "label": "Сдача работы", "sublabel": "файл в кабинете" },
+    { "id": "pending", "lane": "human", "col": 3, "width": 130, "height": 76, "type": "external", "label": "Решение оператора", "sublabel": "дашборд", "tag": "эскалация" },
+    { "id": "reject", "lane": "out", "col": 1, "width": 92, "height": 52, "type": "security", "label": "Отклонено", "sublabel": "стоп-лист" },
+    { "id": "cancelled", "lane": "out", "col": 4, "width": 92, "height": 52, "type": "security", "label": "Отменено", "sublabel": "решение оператора" }
+  ],
+  "edges": [
+    { "from": "intake", "to": "score", "label": "текст заявки", "variant": "emphasis", "route": "drop", "fromSide": "bottom", "toSide": "top" },
+    { "from": "score", "to": "chat", "variant": "emphasis", "route": "bottom-channel", "fromSide": "bottom", "toSide": "bottom", "channelY": 330 },
+    { "from": "chat", "to": "exec", "variant": "emphasis", "route": "straight" },
+    { "from": "exec", "to": "qa", "variant": "emphasis", "route": "straight" },
+    { "from": "qa", "to": "ship", "label": "pass", "variant": "emphasis", "fromSide": "right", "toSide": "right", "route": "outside-right" },
+    { "from": "score", "to": "reject", "label": "reject", "variant": "security", "role": "error", "route": "drop", "fromSide": "bottom", "toSide": "top" },
+    { "from": "chat", "to": "pending", "variant": "security", "role": "error" },
+    { "from": "qa", "to": "pending", "variant": "security", "role": "error", "route": "drop", "fromSide": "bottom", "toSide": "top" },
+    { "from": "pending", "to": "exec", "variant": "dashed" },
+    { "from": "pending", "to": "cancelled", "label": "отклонил", "variant": "security", "route": "drop", "fromSide": "bottom", "toSide": "top", "labelDy": 11 },
+    { "from": "qa", "to": "exec", "label": "fix ≤ 2", "variant": "dashed", "role": "return", "route": "up-channel", "fromSide": "top", "toSide": "top", "channelY": 200 }  ],
+  "cards": [
+    { "dot": "rose", "title": "Эскалация — по правилам", "items": ["Красные флаги квалификации: спорная тема, объём, срок", "Противоречия в требованиях, где предположение = обман", "Два неудачных контроля подряд — дальше человек"] },
+    { "dot": "emerald", "title": "Предохранители", "items": ["Стоп-лист тем проверяется до любой генерации", "Дневной лимит принятых заявок", "Kill-switch: исходящие на паузе, конвейер живёт"] }
+  ]
+}

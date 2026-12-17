@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Воронка статусов заказа",
+    "quality_profile": "showcase",
+    "viewBox": [1040, 700],
+    "legend": { "mode": "hidden" }
+  },
+  "lanes": [
+    { "id": "main", "label": "Основной путь" },
+    { "id": "wait", "label": "Ожидания" },
+    { "id": "terminal", "label": "Терминальные" }
+  ],
+  "states": [
+    { "id": "new", "type": "start", "label": "Новая", "sublabel": "заявка в боте", "lane": "main", "col": 0, "step": "01" },
+    { "id": "negotiating", "type": "active", "label": "Переговоры", "sublabel": "до 2 вопросов", "lane": "main", "col": 1, "step": "02" },
+    { "id": "in_work", "type": "active", "label": "В работе", "sublabel": "исполнитель B3", "lane": "main", "col": 2, "step": "03" },
+    { "id": "qa", "type": "decision", "label": "Контроль", "sublabel": "B4 · чек-лист", "lane": "main", "col": 3, "step": "04" },
+    { "id": "delivered", "type": "waiting", "label": "Сдано", "sublabel": "ждём приёмки", "lane": "main", "col": 4, "step": "05" },
+    { "id": "waiting_client", "type": "waiting", "label": "Ждём заказчика", "sublabel": "вопрос задан", "lane": "wait", "col": 0 },
+    { "id": "awaiting", "type": "waiting", "label": "Эскалация", "sublabel": "решение оператора", "lane": "wait", "col": 1 },
+    { "id": "rejected", "type": "failure", "label": "Отклонено", "sublabel": "стоп-лист", "lane": "terminal", "col": 0 },
+    { "id": "escalated", "type": "failure", "label": "Эскалировано", "sublabel": "2 неудачи контроля", "lane": "terminal", "col": 1 },
+    { "id": "done", "type": "success", "label": "Принято", "sublabel": "заказ закрыт", "lane": "terminal", "col": 2 }
+  ],
+  "transitions": [
+    { "from": "new", "to": "negotiating", "label": "принято", "variant": "emphasis", "labelAt": [171, 205] },
+    { "from": "new", "to": "rejected", "label": "стоп-лист", "variant": "security", "fromSide": "bottom", "toSide": "top", "via": [[94, 400], [402, 400]], "labelAt": [150, 320] },
+    { "from": "negotiating", "to": "waiting_client", "route": "bottom-channel", "fromSide": "bottom", "toSide": "top", "channelY": 245 },
+    { "from": "waiting_client", "to": "negotiating" },
+    { "from": "negotiating", "to": "in_work", "variant": "emphasis", "route": "straight" },
+    { "from": "negotiating", "to": "awaiting", "variant": "security", "route": "bottom-channel", "fromSide": "bottom", "toSide": "top", "channelY": 245 },
+    { "from": "awaiting", "to": "in_work", "variant": "dashed" },
+    { "from": "awaiting", "to": "escalated", "label": "2 fix подряд", "variant": "security", "labelAt": [585, 400] },
+    { "from": "in_work", "to": "qa", "variant": "emphasis", "route": "straight" },
+    { "from": "qa", "to": "delivered", "variant": "emphasis", "route": "straight" },
+    { "from": "qa", "to": "in_work", "variant": "dashed", "route": "bottom-channel", "fromSide": "bottom", "toSide": "bottom" },
+    { "from": "delivered", "to": "done", "label": "принято", "variant": "emphasis", "labelDy": 24 }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Кто меняет статус", "items": ["Статус меняет только конвейер (WF-STAT)", "Событие + transition_id — дубль не создаётся", "Каждый переход попадает в журнал order_events"] },
+    { "dot": "amber", "title": "Ожидания не жгут ресурсы", "items": ["«Ждём заказчика» паркует выполнение до ответа", "В эскалацию попадают красные флаги и противоречия ТЗ", "Контроль возвращает работу максимум дважды (fix ≤ 2)"] }
+  ]
+}

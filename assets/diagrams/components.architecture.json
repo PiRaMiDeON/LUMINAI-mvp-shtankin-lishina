@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Компоненты системы",
+    "quality_profile": "showcase",
+    "viewBox": [1240, 720]
+  },
+  "layout": { "mode": "grid", "cols": 4 },
+  "components": [
+    { "id": "client", "type": "external", "label": "Заказчик", "row": 0, "col": 0 },
+    { "id": "tg", "type": "external", "label": "Веб-чат", "sublabel": "канал заявок и сдачи", "row": 0, "col": 1 },
+    { "id": "dash", "type": "frontend", "label": "Веб-дашборд", "sublabel": "воронка · эскалации", "row": 0, "col": 2 },
+    { "id": "operator", "type": "external", "label": "Оператор", "row": 0, "col": 3 },
+    { "id": "core", "type": "backend", "label": "Конвейер n8n", "sublabel": "WF-INTAKE … WF-SHIP", "row": 1, "col": 1 },
+    { "id": "wfstat", "type": "backend", "label": "WF-STAT", "sublabel": "единая смена статуса", "row": 1, "col": 2 },
+    { "id": "db", "type": "database", "label": "PostgreSQL", "sublabel": "orders · order_events", "row": 1, "col": 3 },
+    { "id": "llm", "type": "cloud", "label": "LLM-провайдер", "sublabel": "блоки B1–B4", "row": 2, "col": 1 }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "n8n", "wraps": ["core", "wfstat"] }
+  ],
+  "connections": [
+    { "from": "client", "to": "tg", "label": "заявка" },
+    { "from": "operator", "to": "dash", "label": "подтверждает · ставит паузу", "labelAt": [500, 154] },
+    { "from": "tg", "to": "core", "label": "текст заявки", "labelAt": [260, 154] },
+    { "from": "dash", "to": "core", "label": "JSON API" },
+    { "from": "core", "to": "wfstat", "label": "события переходов", "variant": "dashed", "labelDy": 47 },
+    { "from": "wfstat", "to": "db", "label": "UPDATE + журнал", "variant": "dashed", "labelDy": 54 },
+    { "from": "core", "to": "llm", "label": "B1–B4", "labelDy": 24 }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Единая точка статуса", "items": ["Любой переход — только через WF-STAT", "У события свой transition_id: дубль не создаётся", "Каждый шаг попадает в order_events"] },
+    { "dot": "amber", "title": "Границы ответственности", "items": ["LLM отвечает содержимым, статусом управляет код", "Дашборд только читает и подтверждает", "Ключи провайдера — в переменных окружения"] }
+  ]
+}

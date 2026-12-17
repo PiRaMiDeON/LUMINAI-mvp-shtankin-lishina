@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Сценарий «Эскалация»",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "viewBox": [1360, 1120]
+  },
+  "participants": [
+    { "id": "client", "type": "external", "label": "Заказчик" },
+    { "id": "bot", "type": "external", "label": "Веб-чат" },
+    { "id": "conv", "type": "backend", "label": "Конвейер n8n" },
+    { "id": "llm", "type": "cloud", "label": "Блок B1" },
+    { "id": "dash", "type": "frontend", "label": "Дашборд" },
+    { "id": "operator", "type": "external", "label": "Оператор" }
+  ],
+  "messages": [
+    { "id": "e01", "from": "client", "to": "bot", "y": 200, "label": "туманная заявка, «нужно к завтрашнему утру, бюджет обсудим»" },
+    { "id": "e02", "from": "bot", "to": "conv", "y": 260, "label": "новое сообщение" },
+    { "id": "e03", "from": "conv", "to": "llm", "y": 320, "label": "B1: квалификация" },
+    { "id": "e04", "from": "llm", "to": "conv", "y": 380, "label": "red_flags: объём ≠ типовой, срок «вчера» → decision: escalate", "variant": "return" },
+    { "id": "e05", "from": "conv", "to": "bot", "y": 440, "label": "«Заявку приняли, ответим в течение дня»" },
+    { "id": "e06", "from": "bot", "to": "client", "y": 500, "label": "вежливая пауза", "variant": "return" },
+    { "id": "e07", "from": "conv", "to": "dash", "y": 560, "label": "заказ в awaiting_approval + флаги" },
+    { "id": "e08", "from": "operator", "to": "dash", "y": 620, "label": "читает заявку и красные флаги" },
+    { "id": "e09", "from": "operator", "to": "dash", "y": 680, "label": "POST /api/order/{id}/approval → approve" },
+    { "id": "e10", "from": "dash", "to": "conv", "y": 740, "label": "событие approval_granted" },
+    { "id": "e11", "from": "conv", "to": "bot", "y": 800, "label": "вопросы переговорщика" },
+    { "id": "e12", "from": "bot", "to": "client", "y": 860, "label": "уточнения по задаче", "variant": "return" },
+    { "id": "e13", "from": "conv", "to": "dash", "y": 920, "label": "статус negotiating — далее обычный путь", "variant": "return", "note": "in_work → контроль → сдача" }
+  ],
+  "activations": [
+    { "participant": "conv", "from": 260, "to": 920 },
+    { "participant": "dash", "from": 560, "to": 920 }
+  ],
+  "cards": [
+    { "dot": "rose", "title": "Правила эскалации", "items": ["Красные флаги квалификации — решение человека", "Конвейер честно ждёт: вежливая пауза, без выдумок", "Решение — одно нажатие в дашборде"] },
+    { "dot": "amber", "title": "Отказ — тоже решение", "items": ["Оператор может отклонить: статус cancelled", "Заказчик получает внятный ответ в любом случае", "Оба исхода полны в журнале"] }
+  ]
+}

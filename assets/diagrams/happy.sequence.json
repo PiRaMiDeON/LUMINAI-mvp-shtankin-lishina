@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Сценарий «Прямой заказ»",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "viewBox": [1160, 1360]
+  },
+  "participants": [
+    { "id": "client", "type": "external", "label": "Заказчик" },
+    { "id": "bot", "type": "external", "label": "Веб-чат" },
+    { "id": "conv", "type": "backend", "label": "Конвейер n8n" },
+    { "id": "llm", "type": "cloud", "label": "Блоки B1–B4" },
+    { "id": "db", "type": "database", "label": "PostgreSQL" }
+  ],
+  "messages": [
+    { "id": "m01", "from": "client", "to": "bot", "y": 200, "label": "«Нужен пост для кофейни, ~1500 знаков»" },
+    { "id": "m02", "from": "bot", "to": "conv", "y": 260, "label": "новое сообщение" },
+    { "id": "m03", "from": "conv", "to": "db", "y": 320, "label": "заявка → статус new" },
+    { "id": "m04", "from": "conv", "to": "llm", "y": 380, "label": "B1: квалификация" },
+    { "id": "m05", "from": "llm", "to": "conv", "y": 440, "label": "accept · score 84 · категория «текст»", "variant": "return" },
+    { "id": "m06", "from": "conv", "to": "llm", "y": 500, "label": "B2: переговорщик" },
+    { "id": "m07", "from": "llm", "to": "conv", "y": 560, "label": "вопрос: «есть тон/пример?»", "variant": "return" },
+    { "id": "m08", "from": "conv", "to": "bot", "y": 620, "label": "вопрос заказчику" },
+    { "id": "m09", "from": "bot", "to": "client", "y": 680, "label": "уточнение", "variant": "return" },
+    { "id": "m10", "from": "client", "to": "bot", "y": 740, "label": "ответ: «дружелюбный, вот пример»" },
+    { "id": "m11", "from": "conv", "to": "llm", "y": 800, "label": "B2: чек-лист ТЗ → ready_to_work" },
+    { "id": "m12", "from": "conv", "to": "db", "y": 860, "label": "статус in_work · brief" },
+    { "id": "m13", "from": "conv", "to": "llm", "y": 920, "label": "B3: исполнитель" },
+    { "id": "m14", "from": "llm", "to": "conv", "y": 980, "label": "артефакт + самопроверка", "variant": "return" },
+    { "id": "m15", "from": "conv", "to": "llm", "y": 1040, "label": "B4: контроль по чек-листу" },
+    { "id": "m16", "from": "llm", "to": "conv", "y": 1100, "label": "verdict: pass", "variant": "return" },
+    { "id": "m17", "from": "conv", "to": "db", "y": 1160, "label": "статус delivered" },
+    { "id": "m18", "from": "conv", "to": "bot", "y": 1220, "label": "файл результата" }
+  ],
+  "activations": [
+    { "participant": "conv", "from": 260, "to": 1220 },
+    { "participant": "llm", "from": 380, "to": 1100 }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Без оператора", "items": ["Типовая заявка проходит весь путь сама", "Один уточняющий вопрос — максимум два", "Контроль обязателен: без pass сдачи нет"] },
+    { "dot": "cyan", "title": "Всё в журнале", "items": ["Каждая стрелка — запись в order_events", "История заказа восстанавливается целиком", "Повторное событие не создаёт дубль"] }
+  ]
+}
