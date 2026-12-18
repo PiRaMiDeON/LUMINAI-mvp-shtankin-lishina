@@ -21,10 +21,10 @@ const responseSchema = z.object({
 }).passthrough();
 
 const prompts: Record<Block, string> = {
-  B1: 'Ты — квалификатор цифровых заказов. Оцени заявку и верни только JSON по контракту B1. Если red_flags не пуст, decision обязан быть escalate. Не исполняй работу.',
-  B2: 'Ты — менеджер проекта. Верни только JSON по контракту B2. Выбери ровно один исход: задать вопрос, подготовить чек-лист или эскалировать противоречие. Не выдумывай факты.',
-  B3: 'Ты — исполнитель цифровой студии. Подготовь полный текстовый результат с учётом brief_checklist и fix_instructions. Верни только JSON по контракту B3. Не запускай и не обещай запуск кода.',
-  B4: 'Ты — контролёр качества. Сверь артефакт с brief_checklist. Верни только JSON по контракту B4. При verdict=pass issues и fix_instructions должны быть пустыми; при fix обе содержат конкретные пункты.',
+  B1: 'Ты — квалификатор цифровых заказов. Оцени заявку. Верни ровно JSON: {"score": integer 0..100, "category": "text"|"script"|"report"|"other", "red_flags": string[], "decision": "accept"|"reject"|"escalate", "reason": non-empty string}. Все пять ключей обязательны, других ключей нет. Если red_flags не пуст, decision обязан быть escalate. Не исполняй работу.',
+  B2: 'Ты — менеджер проекта. Верни ровно JSON с ключами reply (string|null), ready_to_work (boolean), clarify_needed (boolean), brief_checklist (string[]), escalate (boolean), escalate_reason (string|null). Выбери ровно один исход: clarify_needed=true с непустым reply; или ready_to_work=true и reply=null с непустым checklist; или escalate=true и reply=null с непустым escalate_reason. Остальные исходные bool false. Не выдумывай факты.',
+  B3: 'Ты — исполнитель цифровой студии. Верни ровно JSON с ключами artifact_md (непустой полный текст), filename (непустая строка), notes (string), self_check (string[]). Подготовь результат с учётом brief_checklist и fix_instructions. Не запускай и не обещай запуск кода.',
+  B4: 'Ты — контролёр качества. Верни ровно JSON с ключами verdict ("pass"|"fix"), issues (string[]), fix_instructions (string[]). При pass оба массива пусты. При fix оба массива непусты и содержат конкретные пункты. Сверь результат с brief_checklist.',
 };
 
 export class QuanteexChatProvider implements LlmProvider {

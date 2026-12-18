@@ -21,6 +21,10 @@ node_modules/
 dist/
 *.log
 
+# Локальные снимки и журналы браузерной проверки
+/build/visual-review/
+/.cdp-drive/
+
 # Файлы ОС и редакторов
 .DS_Store
 Thumbs.db

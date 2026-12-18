@@ -1,0 +1,19 @@
+# Build context: only files needed by backend/Dockerfile.
+**
+!backend/
+!backend/package.json
+!backend/package-lock.json
+!backend/tsconfig.json
+!backend/src/
+!backend/src/**
+!backend/migrations/
+!backend/migrations/**
+!frontend/
+!frontend/index.html
+!frontend/app.css
+!frontend/app.js
+!frontend/chat.css
+!frontend/chat-view.js
+# Local credentials are injected at runtime by Compose, not sent to the builder.
+**/.env
+**/.env.*

@@ -9,7 +9,7 @@ Node.js + TypeScript + Fastify + PostgreSQL. Внутренний `JobWorker` р
 Из корня `mvp/`:
 
 ```powershell
-Copy-Item backend/.env.example backend/.env
+if (-not (Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
 # Для Quanteex добавь локально в backend/.env ключ и LLM_MODE=quanteex.
 docker compose up -d --build
 ```
